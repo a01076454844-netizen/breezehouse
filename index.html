@@ -1010,7 +1010,7 @@
     setStatus(kind, 'sending', '문의를 접수하는 중입니다. 잠시만 기다려 주세요…');
 
     var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
     /* Apps Script 웹 앱은 CORS 헤더를 주지 않아 no-cors(text/plain)로 보냅니다.
        응답 본문은 읽을 수 없고, 전송 실패 시에만 오류로 처리됩니다. */
     var opts = {
