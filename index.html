@@ -221,9 +221,10 @@
   @media (min-width: 820px) {
     .hero { padding: 44px 20px 48px; }
     .hero-inner {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr);
       gap: 34px;
     }
+    .hero h1 { font-size: clamp(24px, 2.1vw, 30px); }
   }
   .hero-eyebrow {
     display: inline-block;
@@ -234,11 +235,12 @@
     margin-bottom: 10px;
   }
   .hero h1 {
-    font-size: clamp(22px, 4.5vw, 32px);
+    font-size: clamp(22px, 3.6vw, 31px);
     font-weight: 800;
-    line-height: 1.3;
+    line-height: 1.32;
     letter-spacing: -0.025em;
     margin-bottom: 12px;
+    text-wrap: balance;
   }
   .hero p {
     font-size: 14.5px;
@@ -598,7 +600,7 @@
   <div class="hero-inner">
     <div class="hero-copy">
       <span class="hero-eyebrow">BARAM HOUSE · DAEGU AIRCON CARE</span>
-      <h1>가정집부터 상가·음식점·기업 대량까지,<br>기준이 다른 완전분해 케어</h1>
+      <h1>가정집부터 상가·음식점·기업 대량까지, 기준이 다른 완전분해 케어</h1>
       <p>보이는 곳만 닦지 않습니다. 기종별 완전분해 고압세척과 작업 전후 사진 보고로 투명하게 관리해 드립니다.</p>
       <div class="trust-row">
         <span class="trust-pill">대구 전 지역 출장</span>
