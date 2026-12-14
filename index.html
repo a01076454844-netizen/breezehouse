@@ -420,6 +420,9 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
+  @media (max-width: 400px) {
+    .row-2 { grid-template-columns: 1fr; }
+  }
   input[type="text"], input[type="tel"], select, textarea {
     width: 100%;
     border: 1px solid var(--border);
