@@ -420,7 +420,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  input[type="text"], select, textarea {
+  input[type="text"], input[type="tel"], select, textarea {
     width: 100%;
     border: 1px solid var(--border);
     background: var(--surface-alt);
@@ -431,8 +431,26 @@
     font-size: 13.5px;
     outline: none;
   }
-  input[type="text"]:focus, select:focus, textarea:focus {
+  input[type="text"]:focus, input[type="tel"]:focus, select:focus, textarea:focus {
     border-color: var(--accent);
+  }
+  .field.err input[type="tel"] {
+    border-color: #ef4444;
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    .field.err input[type="tel"] { background: rgba(239, 68, 68, 0.12); color: #fca5a5; }
+  }
+  .req {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fff;
+    background: #ef4444;
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-left: 4px;
+    vertical-align: middle;
   }
   textarea {
     resize: vertical;
@@ -486,6 +504,55 @@
     font-size: 11.5px;
     color: var(--text-muted);
     margin-top: 6px;
+  }
+
+  /* Send actions */
+  .actions.actions-1 { grid-template-columns: 1fr; }
+  .actions.actions-2 { margin-top: 8px; }
+  .btn-submit {
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 10px;
+    font-size: 14.5px;
+  }
+  .inquiry-card[data-kind="corp"] .btn-submit { background: var(--corp); }
+  .btn[disabled] { opacity: 0.6; cursor: default; }
+  .btn-kakao, .btn-sms { padding: 11px 8px; }
+  .phone-link {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .phone-link a { display: inline-block; padding: 4px 6px; }
+  .status {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    border: 1px solid var(--border);
+  }
+  .status.show { display: block; }
+  .status.sending { background: var(--surface-alt); color: var(--text-sub); }
+  .status.success {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+    font-weight: 700;
+  }
+  .status.error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+    font-weight: 700;
+  }
+  @media (prefers-color-scheme: dark) {
+    .status.success { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+    .status.error { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
   }
 
   /* Corporate Strength & Process */
@@ -669,13 +736,23 @@
         <textarea id="home-note" placeholder="예: 이번 주 토요일 오전 희망, 곰팡이 냄새가 나요"></textarea>
       </div>
 
-      <div class="preview-box" id="preview-home"></div>
-      <p class="preview-hint">위 내용을 길게 눌러 복사한 뒤 카톡에 붙여넣어 보내실 수 있어요.</p>
-
-      <div class="actions">
-        <a class="btn btn-kakao" href="https://open.kakao.com/o/sps0lIui">💬 카톡으로 문의</a>
-        <a class="btn btn-sms" href="tel:01076454844">📞 바로 전화 상담</a>
+      <div class="field">
+        <label class="field-label" for="home-phone">연락처 (전화번호)<span class="req">필수</span></label>
+        <input type="tel" id="home-phone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000">
       </div>
+
+      <div class="preview-box" id="preview-home"></div>
+      <p class="preview-hint">버튼을 누르면 바로 접수되거나 문자·카톡으로 보내실 수 있어요.</p>
+
+      <div class="actions actions-1">
+        <button type="button" class="btn btn-submit" id="submit-home">📩 바로 견적 문의 보내기</button>
+      </div>
+      <div class="actions actions-2">
+        <button type="button" class="btn btn-sms" id="sms-home">✉️ 문자로 바로 보내기</button>
+        <button type="button" class="btn btn-kakao" id="kakao-home">💬 카톡으로 문의하기</button>
+      </div>
+      <p class="phone-link"><a href="tel:01076454844">📞 010-7645-4844 전화 상담</a></p>
+      <div class="status" id="status-home" role="status" aria-live="polite"></div>
     </section>
 
     <!-- 기업 · 상업용 · 대량 문의 -->
@@ -735,13 +812,23 @@
         <textarea id="corp-note" placeholder="예: 주방 기름때 오염 심함, 영업 마감 후 밤 10시 이후 작업 문의"></textarea>
       </div>
 
-      <div class="preview-box" id="preview-corp"></div>
-      <p class="preview-hint">위 내용을 길게 눌러 복사한 뒤 카톡에 붙여넣어 보내실 수 있어요.</p>
-
-      <div class="actions">
-        <a class="btn btn-kakao" href="https://open.kakao.com/o/sps0lIui">💬 카톡으로 대량견적</a>
-        <a class="btn btn-sms" href="tel:01076454844">📞 바로 전화 상담</a>
+      <div class="field">
+        <label class="field-label" for="corp-phone">연락처 (전화번호)<span class="req">필수</span></label>
+        <input type="tel" id="corp-phone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000">
       </div>
+
+      <div class="preview-box" id="preview-corp"></div>
+      <p class="preview-hint">버튼을 누르면 바로 접수되거나 문자·카톡으로 보내실 수 있어요.</p>
+
+      <div class="actions actions-1">
+        <button type="button" class="btn btn-submit" id="submit-corp">📩 바로 견적 문의 보내기</button>
+      </div>
+      <div class="actions actions-2">
+        <button type="button" class="btn btn-sms" id="sms-corp">✉️ 문자로 바로 보내기</button>
+        <button type="button" class="btn btn-kakao" id="kakao-corp">💬 카톡으로 문의하기</button>
+      </div>
+      <p class="phone-link"><a href="tel:01076454844">📞 010-7645-4844 전화 상담</a></p>
+      <div class="status" id="status-corp" role="status" aria-live="polite"></div>
     </section>
   </div>
 
@@ -817,25 +904,50 @@
     return list.length ? list.join(', ') : '미선택';
   }
 
-  function updatePreviews() {
-    var hTypes = getSelected('home-type');
-    var hQty = document.getElementById('home-qty').value;
-    var hArea = document.getElementById('home-area').value.trim() || '미입력';
-    var hNote = document.getElementById('home-note').value.trim() || '없음';
-    document.getElementById('preview-home').textContent =
-      '[가정용 에어컨 청소 문의]\n- 기종: ' + hTypes + '\n- 대수: ' + hQty + '\n- 지역: ' + hArea + '\n- 일정/메모: ' + hNote;
+  /* ── 문의 전송 3가지 경로 ───────────────────────────────
+     · 바로 접수: 폼 내용을 메일로 전송 (FormSubmit → dorl2646@naver.com)
+     · 문자 보내기: sms: 링크에 요약문을 채워 문자앱 열기
+     · 카톡 문의: 요약문 자동 복사 후 오픈채팅으로 이동 */
+  var INQUIRY_ENDPOINT = 'https://formsubmit.co/ajax/dorl2646@naver.com';
+  var KAKAO_URL = 'https://open.kakao.com/o/sps0lIui';
+  var TEL = '01076454844';
+  var IS_TEST = /(^|[?&])inquiry-test(=1)?(&|$)/.test(location.search);
 
-    var cBiz = getSelected('corp-biz');
-    var cTypes = getSelected('corp-type');
-    var cQty = document.getElementById('corp-qty').value;
-    var cArea = document.getElementById('corp-area').value.trim() || '미입력';
-    var cOpt = getSelected('corp-opt');
-    var cNote = document.getElementById('corp-note').value.trim() || '없음';
-    document.getElementById('preview-corp').textContent =
-      '[기업·상업용/대량 에어컨 청소 문의]\n- 업종: ' + cBiz + '\n- 기종: ' + cTypes + '\n- 예상 대수: ' + cQty + '\n- 지역/상호: ' + cArea + '\n- 지원사항: ' + cOpt + '\n- 요청사항: ' + cNote;
+  function val(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
   }
 
-  ['home-qty', 'home-area', 'home-note', 'corp-qty', 'corp-area', 'corp-note'].forEach(function (id) {
+  function phoneOk(v) {
+    var d = String(v || '').replace(/[^0-9]/g, '');
+    return d.length >= 9 && d.length <= 11;
+  }
+
+  function summary(kind) {
+    if (kind === 'home') {
+      return '[가정용 에어컨 청소 문의]\n' +
+        '- 기종: ' + getSelected('home-type') + '\n' +
+        '- 대수: ' + val('home-qty') + '\n' +
+        '- 지역: ' + (val('home-area') || '미입력') + '\n' +
+        '- 일정/메모: ' + (val('home-note') || '없음') + '\n' +
+        '- 연락처: ' + (val('home-phone') || '미입력');
+    }
+    return '[기업·상업용/대량 에어컨 청소 문의]\n' +
+      '- 업종: ' + getSelected('corp-biz') + '\n' +
+      '- 기종: ' + getSelected('corp-type') + '\n' +
+      '- 예상 대수: ' + val('corp-qty') + '\n' +
+      '- 지역/상호: ' + (val('corp-area') || '미입력') + '\n' +
+      '- 지원사항: ' + getSelected('corp-opt') + '\n' +
+      '- 요청사항: ' + (val('corp-note') || '없음') + '\n' +
+      '- 연락처: ' + (val('corp-phone') || '미입력');
+  }
+
+  function updatePreviews() {
+    document.getElementById('preview-home').textContent = summary('home');
+    document.getElementById('preview-corp').textContent = summary('corp');
+  }
+
+  ['home-qty', 'home-area', 'home-note', 'home-phone', 'corp-qty', 'corp-area', 'corp-note', 'corp-phone'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) {
       el.addEventListener('input', updatePreviews);
@@ -843,6 +955,140 @@
     }
   });
   updatePreviews();
+
+  function payload(kind) {
+    var isHome = (kind === 'home');
+    var types = isHome ? getSelected('home-type') : getSelected('corp-type');
+    var qty = isHome ? val('home-qty') : val('corp-qty');
+    var area = isHome ? val('home-area') : val('corp-area');
+    var phone = isHome ? val('home-phone') : val('corp-phone');
+    var label = isHome ? '가정용' : '기업·상업용';
+    var subject = (IS_TEST ? '[테스트] ' : '[문의] ') + label;
+    if (types && types !== '미선택') { subject += ' · ' + types.split(',')[0].trim(); }
+    if (qty) { subject += ' · ' + qty; }
+    if (area) { subject += ' · ' + area.slice(0, 24); }
+    subject += ' · ' + phone;
+
+    var data = {
+      _subject: subject,
+      _template: 'table',
+      _captcha: 'false',
+      _honey: '',
+      '문의구분': (isHome ? '가정용 에어컨 세척 문의' : '기업·상업용 및 대량 견적 문의'),
+      '연락처': phone,
+      '지역': area || '-',
+      '접수시각': new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
+      '접수경로': location.href
+    };
+    if (isHome) {
+      data['희망 기종'] = types;
+      data['총 대수'] = qty;
+      data['희망 일정/메모'] = val('home-note') || '-';
+    } else {
+      data['사업장 유형'] = getSelected('corp-biz');
+      data['설치 기종'] = types;
+      data['예상 대수'] = qty;
+      data['필요 지원'] = getSelected('corp-opt');
+      data['추가 요청'] = val('corp-note') || '-';
+    }
+    data['문의 요약'] = summary(kind);
+    return data;
+  }
+
+  function setStatus(kind, type, msg) {
+    var box = document.getElementById('status-' + kind);
+    if (!box) { return; }
+    box.className = 'status show ' + type;
+    box.textContent = msg;
+  }
+
+  function sendInquiry(kind, btn) {
+    var phoneEl = document.getElementById(kind + '-phone');
+    var phone = phoneEl ? phoneEl.value.trim() : '';
+    var fieldBox = phoneEl ? phoneEl.parentNode : null;
+    if (!phoneOk(phone)) {
+      if (fieldBox) { fieldBox.className = 'field err'; }
+      setStatus(kind, 'error', '연락처(전화번호)를 정확히 입력해 주세요. 바로 접수에 필요합니다.');
+      if (phoneEl) { phoneEl.focus(); }
+      return;
+    }
+    if (fieldBox) { fieldBox.className = 'field'; }
+
+    var old = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '⏳ 보내는 중…';
+    setStatus(kind, 'sending', '문의를 접수하는 중입니다. 잠시만 기다려 주세요…');
+
+    fetch(INQUIRY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload(kind))
+    }).then(function (res) {
+      return res.json();
+    }).then(function (data) {
+      var ok = data && (data.success === true || data.success === 'true');
+      if (!ok) { throw new Error((data && data.message) || 'failed'); }
+      setStatus(kind, 'success', '✅ 문의가 접수되었습니다! 확인 후 빠르게 연락드리겠습니다.');
+      if (window.gtag) { gtag('event', 'inquiry_submit', { method: 'site_form', kind: kind }); }
+    }).catch(function () {
+      setStatus(kind, 'error', '전송이 지연되고 있습니다. 잠시 후 다시 시도하시거나 ✉️ 문자·💬 카톡으로 보내 주세요.');
+    }).then(function () {
+      btn.disabled = false;
+      btn.innerHTML = old;
+    });
+  }
+
+  function sendSms(kind) {
+    var text = summary(kind);
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    location.href = 'sms:' + TEL + (isIOS ? '&body=' : '?body=') + encodeURIComponent(text);
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+        return legacyCopy(text);
+      });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function kakaoInquiry(kind) {
+    copyText(summary(kind)).then(function (ok) {
+      if (ok) {
+        setStatus(kind, 'success', '문의 내용이 복사되었습니다. 카톡창에 붙여넣기 해주세요!');
+      } else {
+        setStatus(kind, 'sending', '카톡창이 열리면 아래 내용을 길게 눌러 복사해 붙여넣어 주세요.');
+      }
+      setTimeout(function () { location.href = KAKAO_URL; }, 1400);
+    });
+  }
+
+  document.getElementById('submit-home').addEventListener('click', function () { sendInquiry('home', this); });
+  document.getElementById('submit-corp').addEventListener('click', function () { sendInquiry('corp', this); });
+  document.getElementById('sms-home').addEventListener('click', function () { sendSms('home'); });
+  document.getElementById('sms-corp').addEventListener('click', function () { sendSms('corp'); });
+  document.getElementById('kakao-home').addEventListener('click', function () { kakaoInquiry('home'); });
+  document.getElementById('kakao-corp').addEventListener('click', function () { kakaoInquiry('corp'); });
 </script>
 
 <!-- Naver Analytics (wcs) -->
