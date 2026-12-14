@@ -905,10 +905,10 @@
   }
 
   /* ── 문의 전송 3가지 경로 ───────────────────────────────
-     · 바로 접수: 폼 내용을 메일로 전송 (FormSubmit → dorl2646@naver.com)
+     · 바로 접수: 폼 내용을 메일로 전송 (Google Apps Script 웹 앱 → dorl2646@naver.com)
      · 문자 보내기: sms: 링크에 요약문을 채워 문자앱 열기
      · 카톡 문의: 요약문 자동 복사 후 오픈채팅으로 이동 */
-  var INQUIRY_ENDPOINT = 'https://formsubmit.co/ajax/dorl2646@naver.com';
+  var INQUIRY_ENDPOINT = 'https://script.google.com/macros/s/AKfycby29ImCesNI8FEaAFfPlVsQxTrZv7RLRjzWzPANzihphfCSzUpfU_BnNSPkaCiZZUUWQg/exec';
   var KAKAO_URL = 'https://open.kakao.com/o/sps0lIui';
   var TEL = '01076454844';
   var IS_TEST = /(^|[?&])inquiry-test(=1)?(&|$)/.test(location.search);
@@ -958,41 +958,21 @@
 
   function payload(kind) {
     var isHome = (kind === 'home');
-    var types = isHome ? getSelected('home-type') : getSelected('corp-type');
-    var qty = isHome ? val('home-qty') : val('corp-qty');
-    var area = isHome ? val('home-area') : val('corp-area');
-    var phone = isHome ? val('home-phone') : val('corp-phone');
-    var label = isHome ? '가정용' : '기업·상업용';
-    var subject = (IS_TEST ? '[테스트] ' : '[문의] ') + label;
-    if (types && types !== '미선택') { subject += ' · ' + types.split(',')[0].trim(); }
-    if (qty) { subject += ' · ' + qty; }
-    if (area) { subject += ' · ' + area.slice(0, 24); }
-    subject += ' · ' + phone;
-
-    var data = {
-      _subject: subject,
-      _template: 'table',
-      _captcha: 'false',
-      _honey: '',
-      '문의구분': (isHome ? '가정용 에어컨 세척 문의' : '기업·상업용 및 대량 견적 문의'),
-      '연락처': phone,
-      '지역': area || '-',
-      '접수시각': new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
-      '접수경로': location.href
+    var p = {
+      kind: kind,
+      types: getSelected(isHome ? 'home-type' : 'corp-type'),
+      qty: isHome ? val('home-qty') : val('corp-qty'),
+      area: isHome ? val('home-area') : val('corp-area'),
+      phone: isHome ? val('home-phone') : val('corp-phone'),
+      note: isHome ? val('home-note') : val('corp-note'),
+      page: location.href,
+      test: IS_TEST ? 'true' : ''
     };
-    if (isHome) {
-      data['희망 기종'] = types;
-      data['총 대수'] = qty;
-      data['희망 일정/메모'] = val('home-note') || '-';
-    } else {
-      data['사업장 유형'] = getSelected('corp-biz');
-      data['설치 기종'] = types;
-      data['예상 대수'] = qty;
-      data['필요 지원'] = getSelected('corp-opt');
-      data['추가 요청'] = val('corp-note') || '-';
+    if (!isHome) {
+      p.biz = getSelected('corp-biz');
+      p.opt = getSelected('corp-opt');
     }
-    data['문의 요약'] = summary(kind);
-    return data;
+    return p;
   }
 
   function setStatus(kind, type, msg) {
@@ -1019,20 +999,25 @@
     btn.innerHTML = '⏳ 보내는 중…';
     setStatus(kind, 'sending', '문의를 접수하는 중입니다. 잠시만 기다려 주세요…');
 
-    fetch(INQUIRY_ENDPOINT, {
+    var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+    /* Apps Script 웹 앱은 CORS 헤더를 주지 않아 no-cors(text/plain)로 보냅니다.
+       응답 본문은 읽을 수 없고, 전송 실패 시에만 오류로 처리됩니다. */
+    var opts = {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload(kind))
-    }).then(function (res) {
-      return res.json();
-    }).then(function (data) {
-      var ok = data && (data.success === true || data.success === 'true');
-      if (!ok) { throw new Error((data && data.message) || 'failed'); }
+    };
+    if (controller) { opts.signal = controller.signal; }
+
+    fetch(INQUIRY_ENDPOINT, opts).then(function () {
       setStatus(kind, 'success', '✅ 문의가 접수되었습니다! 확인 후 빠르게 연락드리겠습니다.');
       if (window.gtag) { gtag('event', 'inquiry_submit', { method: 'site_form', kind: kind }); }
     }).catch(function () {
       setStatus(kind, 'error', '전송이 지연되고 있습니다. 잠시 후 다시 시도하시거나 ✉️ 문자·💬 카톡으로 보내 주세요.');
     }).then(function () {
+      if (timer) { clearTimeout(timer); }
       btn.disabled = false;
       btn.innerHTML = old;
     });
