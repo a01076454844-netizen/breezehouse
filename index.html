@@ -921,7 +921,11 @@
 
   function val(id) {
     var el = document.getElementById(id);
-    return el ? el.value.trim() : '';
+    if (!el) { return ''; }
+    if (el.tagName === 'SELECT' && el.selectedIndex >= 0) {
+      return el.options[el.selectedIndex].text.trim();
+    }
+    return el.value.trim();
   }
 
   function phoneOk(v) {
