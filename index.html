@@ -2,6 +2,14 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
+<!-- Google Analytics 4 (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7Q7T8GC2X6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-7Q7T8GC2X6');
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="naver-site-verification" content="5943d2a2cd4c0539ad2147eccfe51571bad08bdf" />
 <meta name="google-site-verification" content="090BjV8ZvbxFnK_tJElL3Vg2x4DaXU3AMJVe9XTbJ9s" />
@@ -100,6 +108,8 @@
     padding-bottom: calc(36px + env(safe-area-inset-bottom));
   }
   a { color: inherit; text-decoration: none; }
+  html { scroll-behavior: smooth; }
+  #inquiry { scroll-margin-top: 14px; }
 
   /* Top Corporate Header */
   .topbar {
@@ -141,17 +151,45 @@
     color: rgba(255,255,255,0.68);
     display: block;
   }
-  .top-tel {
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .top-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.2);
-    padding: 7px 12px;
+    gap: 5px;
+    padding: 8px 13px;
     border-radius: 8px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
+    color: #fff;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.28);
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .top-btn:hover {
+    background: rgba(255,255,255,0.18);
+    border-color: rgba(255,255,255,0.45);
+  }
+  .top-btn-primary {
+    background: #fff;
+    color: var(--navy);
+    border-color: #fff;
+  }
+  .top-btn-primary:hover {
+    background: #e8eefb;
+    border-color: #e8eefb;
+  }
+  @media (max-width: 480px) {
+    .topbar { padding: 12px 14px; }
+    .brand-sub { display: none; }
+    .top-btn { font-size: 12px; padding: 7px 10px; border-radius: 7px; }
+    .topbar-actions { gap: 6px; }
   }
 
   /* Hero */
@@ -163,6 +201,29 @@
   .hero-inner {
     max-width: 1040px;
     margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+  }
+  .hero-copy { min-width: 0; }
+  .hero-visual { margin: 0; }
+  .hero-visual img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: 0 18px 44px rgba(3, 12, 28, 0.42);
+  }
+  @media (min-width: 820px) {
+    .hero { padding: 44px 20px 48px; }
+    .hero-inner {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 34px;
+    }
   }
   .hero-eyebrow {
     display: inline-block;
@@ -526,26 +587,37 @@
         <span class="brand-sub">대구 냉난방기·에어컨 완전분해 세척</span>
       </div>
     </div>
-    <a class="top-tel" href="tel:01076454844">📞 010-7645-4844</a>
+    <nav class="topbar-actions" aria-label="빠른 상담">
+      <a class="top-btn top-btn-primary" href="#inquiry">📋 견적 문의</a>
+      <a class="top-btn" href="https://open.kakao.com/o/sps0lIui" target="_blank" rel="noopener">💬 카톡 상담</a>
+    </nav>
   </div>
 </header>
 
 <section class="hero">
   <div class="hero-inner">
-    <span class="hero-eyebrow">BARAM HOUSE · DAEGU AIRCON CARE</span>
-    <h1>가정집부터 상가·음식점·기업 대량까지,<br>기준이 다른 완전분해 케어</h1>
-    <p>보이는 곳만 닦지 않습니다. 기종별 완전분해 고압세척과 작업 전후 사진 보고로 투명하게 관리해 드립니다.</p>
-    <div class="trust-row">
-      <span class="trust-pill">대구 전 지역 출장</span>
-      <span class="trust-pill">일반과세자 · 세금계산서 발행</span>
-      <span class="trust-pill">작업 전·후 사진 전송</span>
-      <span class="trust-pill">07:00~22:00 연중무휴</span>
+    <div class="hero-copy">
+      <span class="hero-eyebrow">BARAM HOUSE · DAEGU AIRCON CARE</span>
+      <h1>가정집부터 상가·음식점·기업 대량까지,<br>기준이 다른 완전분해 케어</h1>
+      <p>보이는 곳만 닦지 않습니다. 기종별 완전분해 고압세척과 작업 전후 사진 보고로 투명하게 관리해 드립니다.</p>
+      <div class="trust-row">
+        <span class="trust-pill">대구 전 지역 출장</span>
+        <span class="trust-pill">일반과세자 · 세금계산서 발행</span>
+        <span class="trust-pill">작업 전·후 사진 전송</span>
+        <span class="trust-pill">07:00~22:00 연중무휴</span>
+      </div>
     </div>
+    <figure class="hero-visual">
+      <picture>
+        <source type="image/webp" srcset="assets/hero-living-800.webp 800w, assets/hero-living.webp 1200w" sizes="(min-width: 820px) 480px, 92vw">
+        <img src="assets/hero-living.png" alt="에어컨 청소 후 쾌적해진 거실에서 아이와 함께 책을 읽는 모습" width="1200" height="800" loading="eager" decoding="async">
+      </picture>
+    </figure>
   </div>
 </section>
 
 <main class="wrap">
-  <div class="section-head">
+  <div class="section-head" id="inquiry">
     <h2>맞춤 견적·상담 문의</h2>
     <p>가정집과 기업·상업용(대량) 문의를 나누어 빠르고 정확하게 안내해 드립니다.</p>
   </div>
@@ -767,6 +839,16 @@
     }
   });
   updatePreviews();
+</script>
+
+<!-- Naver Analytics (wcs) -->
+<script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
+<script type="text/javascript">
+if (!wcs_add) var wcs_add = {};
+wcs_add["wa"] = "910fde616d98a0";
+if (window.wcs) {
+  wcs_do();
+}
 </script>
 </body>
 </html>
