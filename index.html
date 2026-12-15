@@ -208,16 +208,32 @@
     align-items: center;
   }
   .hero-copy { min-width: 0; }
-  .hero-visual { margin: 0; }
+  .hero-visual {
+    margin: 0;
+    position: relative;
+    aspect-ratio: 3 / 2;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: 0 18px 44px rgba(3, 12, 28, 0.42);
+    background: #0b1c33;
+  }
+  .hero-visual .hero-shot {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  .hero-visual .hero-shot.is-active { opacity: 1; }
   .hero-visual img {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 2;
+    height: 100%;
     object-fit: cover;
-    border-radius: 16px;
-    border: 1px solid rgba(255,255,255,0.16);
-    box-shadow: 0 18px 44px rgba(3, 12, 28, 0.42);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-visual .hero-shot { transition: none; }
   }
   @media (min-width: 820px) {
     .hero { padding: 44px 20px 48px; }
@@ -686,9 +702,13 @@
       </div>
     </div>
     <figure class="hero-visual">
-      <picture>
+      <picture class="hero-shot is-active" data-mode="home">
         <source type="image/webp" srcset="assets/hero-living-800.webp 800w, assets/hero-living.webp 1200w" sizes="(min-width: 820px) 480px, 92vw">
-        <img src="assets/hero-living.png" alt="에어컨 청소 후 쾌적해진 거실에서 아이와 함께 책을 읽는 모습" width="1200" height="800" loading="eager" decoding="async">
+        <img src="assets/hero-living.png" alt="에어컨 청소 후 쾌적해진 거실에서 아이와 함께 책을 읽는 모습" width="1200" height="800" loading="eager" decoding="async" fetchpriority="high">
+      </picture>
+      <picture class="hero-shot" data-mode="corp" aria-hidden="true">
+        <source type="image/webp" srcset="assets/hero-commercial-800.webp 800w, assets/hero-commercial.webp 1200w" sizes="(min-width: 820px) 480px, 92vw">
+        <img src="assets/hero-commercial.png" alt="따뜻한 분위기의 카페·상가 매장 천장에 설치된 사방취출 천장형 에어컨" width="1200" height="800" loading="eager" decoding="async" fetchpriority="low">
       </picture>
     </figure>
   </div>
@@ -875,16 +895,48 @@
 </main>
 
 <script>
-  // Mobile tab switch
+  // Mobile tab switch + hero photo switch
+  var heroVisual = document.querySelector('.hero-visual');
+
+  function setHeroShot(mode) {
+    if (!heroVisual) { return; }
+    heroVisual.querySelectorAll('.hero-shot').forEach(function (shot) {
+      var on = shot.getAttribute('data-mode') === mode;
+      shot.classList.toggle('is-active', on);
+      if (on) {
+        shot.removeAttribute('aria-hidden');
+      } else {
+        shot.setAttribute('aria-hidden', 'true');
+      }
+    });
+  }
+
+  function activateMode(target) {
+    if (target !== 'home' && target !== 'corp') { return; }
+    document.querySelectorAll('.mode-tab').forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-target') === target);
+    });
+    document.querySelectorAll('.inquiry-card').forEach(function (card) {
+      card.classList.toggle('is-visible', card.getAttribute('data-kind') === target);
+    });
+    setHeroShot(target);
+  }
+
   document.querySelectorAll('.mode-tab').forEach(function (tab) {
     tab.addEventListener('click', function () {
-      var target = tab.getAttribute('data-target');
-      document.querySelectorAll('.mode-tab').forEach(function (t) { t.classList.remove('active'); });
-      tab.classList.add('active');
-      document.querySelectorAll('.inquiry-card').forEach(function (card) {
-        card.classList.toggle('is-visible', card.getAttribute('data-kind') === target);
-      });
+      activateMode(tab.getAttribute('data-target'));
     });
+  });
+
+  // 다른 경로(#corp·#home 링크)로 탭이 열려도 히어로 사진을 함께 전환
+  function modeFromHash() {
+    var m = (location.hash || '').replace('#', '');
+    return (m === 'corp' || m === 'home') ? m : null;
+  }
+  if (modeFromHash()) { activateMode(modeFromHash()); }
+  window.addEventListener('hashchange', function () {
+    var m = modeFromHash();
+    if (m) { activateMode(m); }
   });
 
   // Chip toggles
