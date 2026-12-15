@@ -226,6 +226,8 @@
     transition: opacity 0.45s ease;
   }
   .hero-visual .hero-shot.is-active { opacity: 1; }
+  /* PC 자동 전환: 천천히 겹쳐지는 크로스페이드 */
+  .hero-visual.is-auto .hero-shot { transition: opacity 1.2s ease-in-out; }
   .hero-visual img {
     display: block;
     width: 100%;
@@ -897,6 +899,8 @@
 <script>
   // Mobile tab switch + hero photo switch
   var heroVisual = document.querySelector('.hero-visual');
+  var heroAutoTimer = null;
+  var heroAutoMode = 'home';
 
   function setHeroShot(mode) {
     if (!heroVisual) { return; }
@@ -938,6 +942,67 @@
     var m = modeFromHash();
     if (m) { activateMode(m); }
   });
+
+  // PC(820px 이상)에서는 히어로 사진 2장을 천천히 번갈아 자동 전환
+  var HERO_AUTO_MS = 4500;
+  var heroPcQuery = window.matchMedia('(min-width: 820px)');
+  var heroMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function heroAutoAllowed() {
+    return !!heroVisual && heroPcQuery.matches && !heroMotionQuery.matches;
+  }
+
+  function activeTabMode() {
+    var tab = document.querySelector('.mode-tab.active');
+    var m = tab ? tab.getAttribute('data-target') : null;
+    return (m === 'corp' || m === 'home') ? m : 'home';
+  }
+
+  function stopHeroAuto(fallbackMode) {
+    if (heroAutoTimer !== null) {
+      clearInterval(heroAutoTimer);
+      heroAutoTimer = null;
+    }
+    if (heroVisual) { heroVisual.classList.remove('is-auto'); }
+    if (fallbackMode && heroVisual) {
+      heroAutoMode = fallbackMode;
+      setHeroShot(fallbackMode);
+    }
+  }
+
+  function startHeroAuto(startMode) {
+    stopHeroAuto(null);
+    if (!heroAutoAllowed()) { return; }
+    heroVisual.classList.add('is-auto');
+    heroAutoMode = startMode || 'home';
+    setHeroShot(heroAutoMode);
+    heroAutoTimer = window.setInterval(function () {
+      heroAutoMode = (heroAutoMode === 'home') ? 'corp' : 'home';
+      setHeroShot(heroAutoMode);
+    }, HERO_AUTO_MS);
+  }
+
+  function syncHeroAuto() {
+    if (!heroVisual) { return; }
+    if (heroAutoAllowed()) {
+      startHeroAuto(modeFromHash() || activeTabMode());
+    } else if (heroPcQuery.matches) {
+      // 모션 감소 설정이 켜진 PC: 자동 전환을 멈추고 기본 사진만 유지
+      stopHeroAuto('home');
+    } else {
+      // 모바일: 탭으로 고른 사진으로 복귀
+      stopHeroAuto(activeTabMode());
+    }
+  }
+
+  if (heroPcQuery.addEventListener) {
+    heroPcQuery.addEventListener('change', syncHeroAuto);
+    heroMotionQuery.addEventListener('change', syncHeroAuto);
+  } else if (heroPcQuery.addListener) {
+    heroPcQuery.addListener(syncHeroAuto);
+    heroMotionQuery.addListener(syncHeroAuto);
+  }
+  syncHeroAuto();
 
   // Chip toggles
   document.querySelectorAll('.chips').forEach(function (group) {
